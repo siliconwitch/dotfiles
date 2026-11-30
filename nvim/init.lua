@@ -68,6 +68,23 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  group = group,
+  pattern = "scry-draft-*",
+  callback = function(args)
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.spell = true
+
+    vim.keymap.set({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { buffer = args.buf, expr = true })
+    vim.keymap.set({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { buffer = args.buf, expr = true })
+    vim.keymap.set({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { buffer = args.buf, expr = true })
+    vim.keymap.set({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { buffer = args.buf, expr = true })
+    vim.keymap.set("i", "<Down>", "<Cmd>normal! gj<CR>", { buffer = args.buf })
+    vim.keymap.set("i", "<Up>", "<Cmd>normal! gk<CR>", { buffer = args.buf })
+  end,
+})
+
 -- Parsers are built against the plugin revision, so rebuild them after an update
 vim.api.nvim_create_autocmd("PackChanged", {
   group = group,
