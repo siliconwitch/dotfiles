@@ -25,6 +25,7 @@
 Read every applicable `skills/*/SKILL.md` completely before acting:
 
 - Code writing or review: `coding`, plus `coding-c` or `coding-go` when applicable.
+- Hardware design: `hardware-design`.
 
 When changing agent context, keep always-loaded instructions minimal. Put task-specific procedures in skills, and state each skill's trigger in its description.
 
