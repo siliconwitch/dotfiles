@@ -1,4 +1,4 @@
-{ config, pkgs, lib, username, nixpkgs-apps, nixpkgs-master, nixpkgs-jlink, scry, superstack-cli, ... }:
+{ config, pkgs, lib, username, nixpkgs-master, nixpkgs-jlink, nixpkgs-openscad, scry, superstack-cli, ... }:
 
 {
   # Nix base settings
@@ -576,13 +576,12 @@
         inherit (prev.stdenv.hostPlatform) system;
         config.allowUnfree = true;
       };
-      apps = import nixpkgs-apps {
-        inherit (prev.stdenv.hostPlatform) system;
-        config.allowUnfree = true;
-      };
       jlink = import nixpkgs-jlink {
         inherit (prev.stdenv.hostPlatform) system;
         inherit (prev) config;
+      };
+      openscad = import nixpkgs-openscad {
+        inherit (prev.stdenv.hostPlatform) system;
       };
     in
     {
@@ -591,8 +590,8 @@
         commandLineArgs = "--password-store=basic";
       };
       inherit (master) claude-code;
-      inherit (apps) blender freecad kicad;
       inherit (jlink) segger-jlink segger-jlink-headless;
+      inherit (openscad) openscad-unstable;
       # Upstream AppImage: the nixpkgs build takes hours and crashes once the
       # Bambu network plugin loads, while the AppImage ships the libraries the plugin expects
       bambu-studio = prev.appimageTools.wrapType2 rec {
@@ -623,21 +622,8 @@
             substituteInPlace $out/share/applications/bambu-studio.desktop --replace-fail 'Exec=AppRun' 'Exec=bambu-studio'
           '';
       };
-      # Adds the Parakeet engine. Temporary fix: nixpkgs leaves out the oniguruma and sqlite it links
-      voxtype = (prev.voxtype.override { onnxSupport = true; }).overrideAttrs (old: {
-        buildInputs = old.buildInputs ++ [ prev.oniguruma prev.sqlite ];
-      });
-      # Qwen Image 2.1 needs a newer release than nixpkgs has
-      stable-diffusion-cpp-vulkan = prev.stable-diffusion-cpp-vulkan.overrideAttrs (finalAttrs: _: {
-        version = "master-955-b7a74e6";
-        src = prev.fetchFromGitHub {
-          owner = "leejet";
-          repo = "stable-diffusion.cpp";
-          tag = finalAttrs.version;
-          hash = "sha256-dOuG0JOEVRL20zTbuMO/668KeKxAEJR5ldGAmW1zHkM=";
-          fetchSubmodules = true;
-        };
-      });
+      # Adds the Parakeet engine
+      voxtype = prev.voxtype.override { onnxSupport = true; };
     })
   ];
 

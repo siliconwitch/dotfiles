@@ -3,11 +3,12 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Same branch as nixpkgs, locked separately so big apps update on their own
-    nixpkgs-apps.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
-    # Temporary fix: patchelf 0.19.2 makes J-Link programs crash at startup, so stay on a revision
-    # with 0.15.2. Drop this once nixos-unstable has patchelf 0.15.2 or 0.19.3 (nixpkgs#577387)
+    # Temporary fix: openscad-unstable 2026.11-RC1 segfaults in its preview tests, so stay on the
+    # 2026-07-20 snapshot. Drop this once nixos-unstable builds openscad-unstable
+    nixpkgs-openscad.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+    # Temporary fix: curl 8.23 refuses the J-Link download because fetchurl resumes a licence POST,
+    # so stay on a revision with curl 8.22. Drop this once nixos-unstable can fetch segger-jlink
     nixpkgs-jlink.url = "github:NixOS/nixpkgs/6510408d147d8c5e6d76043e899e9251756f6a75";
     battui = {
       url = "github:siliconwitch/battui";
@@ -17,18 +18,19 @@
       url = "github:siliconwitch/launtui";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Temporary fix: scry needs Go 1.27.4 and nixos-unstable has 1.27.3, so it keeps its own nixpkgs.
-    # Follow nixpkgs again once nixos-unstable has 1.27.4
-    scry.url = "github:siliconwitch/scry";
+    scry = {
+      url = "github:siliconwitch/scry";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     superstack-cli = {
       url = "github:siliconwitchery/superstack-cli";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { nixpkgs, nixpkgs-apps, nixpkgs-master, nixpkgs-jlink, battui, launtui, scry, superstack-cli, ... }: {
+  outputs = { nixpkgs, nixpkgs-master, nixpkgs-jlink, nixpkgs-openscad, battui, launtui, scry, superstack-cli, ... }: {
     nixosConfigurations.mist = nixpkgs.lib.nixosSystem {
-      specialArgs = { username = "raj"; inherit nixpkgs-apps nixpkgs-master nixpkgs-jlink scry superstack-cli; };
+      specialArgs = { username = "raj"; inherit nixpkgs-master nixpkgs-jlink nixpkgs-openscad scry superstack-cli; };
       modules = [
         ./configuration.nix
         ./hardware-configuration.nix

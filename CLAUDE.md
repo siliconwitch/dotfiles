@@ -20,7 +20,8 @@ commit here.
 ## After changing anything
 
 - Run `nixos-rebuild dry-build --flake ~/.config#mist` and fix what it reports.
-- Ask me to run `sudo nixos-rebuild switch --flake ~/.config#mist`.
+- Ask me to run `rebuild`, my alias for
+  `sudo nixos-rebuild switch --flake ~/.config#mist`.
 - Offer `sudo nixos-rebuild test --flake ~/.config#mist` to trial a risky
   change without making it the boot default, and say that the previous
   generation is in the systemd-boot menu.
