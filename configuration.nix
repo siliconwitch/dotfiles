@@ -469,6 +469,7 @@
     jq                               # JSON processor
     libheif                          # HEIC conversion (heif-dec)
     libqalculate                     # qalc
+    librsvg                          # rsvg-convert, SVG to PNG
     llama-cpp-vulkan                 # local LLMs on the iGPU
     stable-diffusion-cpp-vulkan      # image generation on the iGPU
     monolith                         # bundles a web page into one HTML file
@@ -520,6 +521,7 @@
         p.beangulp                   # beancount importer framework
         p.beanquery                  # beancount SQL queries (bean-query)
         p.imagehash                  # perceptual image hashes
+        p.kicad-python               # KiCad IPC API client (kipy)
         p.logic2-automation          # Saleae Logic 2 automation client
         p.pillow-heif                # HEIC support for Pillow
         p.ppk2-api                   # Nordic PPK2 power profiler client
