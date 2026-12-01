@@ -7,7 +7,9 @@ description: KiCad project, library, schematic, part selection and PCB rules. Us
 
 ## Working with the user
 
-- The user usually has KiCad open. Before editing a `.kicad_pcb` or `.kicad_sch`, check for its `~<name>.lck` file. If it exists, ask the user to close that editor.
+- The user usually has KiCad open. While the PCB editor is open, read the live board through the KiCad API with `kipy`, and select the items you are discussing so the user sees them.
+- Before editing a `.kicad_pcb` or `.kicad_sch` file, check for its `~<name>.lck` file. If it exists, ask the user to close that editor.
+- To view the board, export it with `kicad-cli pcb export svg --mode-single --fit-page-to-board` and convert it with `rsvg-convert -w <pixels>`. Use `kicad-cli pcb render` for a 3D view.
 - Re-read every design file from disk before acting. The user moves parts, edits symbols and updates the PCB from the schematic between requests.
 - Never move a locked footprint or a part the user has placed. Change only what the request names.
 - After editing `.kicad_pro`, tell the user to close the project without saving and reopen it. KiCad keeps the old settings in memory.
@@ -84,7 +86,7 @@ description: KiCad project, library, schematic, part selection and PCB rules. Us
 
 - Use 0402 passives. Go larger only when the value or rating needs it.
 - Use one manufacturer for each passive type where possible.
-- Prefer parts stocked at DigiKey.
+- When choosing or accepting a part, check that DigiKey has enough in stock for the build. If it doesn't, check Mouser. If neither does, tell the user the stock and lead time at each before using the part.
 - When offering choices, open the candidate product pages in Chrome for the user. Visible parts should look good.
 - Leave parts that will be tuned on the first boards with their value marked TBD and note them in `docs/design.md`.
 - Download the latest datasheet and vendor reference design for every part except generic R, C and L into `docs/datasheets/`, which is gitignored. Use Chrome, because vendors and distributors block automated fetches. Check that folder before searching online.
