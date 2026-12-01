@@ -62,6 +62,7 @@
   services.udev.extraRules = ''
     SUBSYSTEM=="power_supply", KERNEL=="ADP0", ENV{POWER_SUPPLY_ONLINE}=="0", ACTION=="change", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ac-unplug-suspend.service"
     SUBSYSTEM=="power_supply", KERNEL=="ADP0", ACTION=="change", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ac-notifications.service"
+    SUBSYSTEM=="power_supply", KERNEL=="ADP0", ENV{POWER_SUPPLY_ONLINE}=="0", ACTION=="change", TAG+="systemd", ENV{SYSTEMD_WANTS}+="battery-charge-limit.service"
   '';
 
   systemd.services.ac-unplug-suspend = {
@@ -123,6 +124,19 @@
       CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
       STOP_CHARGE_THRESH_BAT0 = 1;
     };
+  };
+
+  # The battery gauge drifts while held at 80%, so charge to full before the Monday evening unplug
+  systemd.services.battery-fullcharge = {
+    startAt = "Mon 15:00";
+    serviceConfig.Type = "oneshot";
+    serviceConfig.ExecStart = "${config.services.tlp.package}/bin/tlp fullcharge BAT0";
+  };
+  systemd.timers.battery-fullcharge.timerConfig.Persistent = true;
+
+  systemd.services.battery-charge-limit = {
+    serviceConfig.Type = "oneshot";
+    serviceConfig.ExecStart = "${config.services.tlp.package}/bin/tlp setcharge BAT0";
   };
 
   services.battui.enable = true;
