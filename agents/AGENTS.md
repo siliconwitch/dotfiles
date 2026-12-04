@@ -14,10 +14,8 @@
 
 # Project language
 
-- Before using project-specific language, read the relevant `GLOSSARY.md`. If
-  the repository root contains `GLOSSARY-MAP.md`, use it to locate the glossary.
-  Otherwise use `GLOSSARY.md` at the repository root when it exists.
-- If several mapped glossaries could own a term, ask the user which glossary
+- Before using project-specific language, read the glossary in the project's
+  `CLAUDE.md`. If several glossaries could own a term, ask the user which one
   owns it before using or changing the term.
 
 # Skills
@@ -26,6 +24,7 @@ Read every applicable `skills/*/SKILL.md` completely before acting:
 
 - Code writing or review: `coding`, plus `coding-c` or `coding-go` when applicable.
 - Hardware design: `hardware-design`.
+- Creating or restructuring a project's `CLAUDE.md`, `product.md`, `open-points.md` or `design.md`: `setup-context`.
 
 When changing agent context, keep always-loaded instructions minimal. Put task-specific procedures in skills, and state each skill's trigger in its description.
 
