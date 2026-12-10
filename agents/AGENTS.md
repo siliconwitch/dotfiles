@@ -28,6 +28,13 @@ Read every applicable `skills/*/SKILL.md` completely before acting:
 
 When changing agent context, keep always-loaded instructions minimal. Put task-specific procedures in skills, and state each skill's trigger in its description.
 
+# Vendored code
+
+- Avoid modifying vendored libraries. Look first for a fix in first-party code outside the library.
+- If no such fix exists, ask before patching the library, and propose an upstream fix where possible.
+- Mark every change to vendored code with a comment that starts with the project's name, such as `/* <project>: collect and retry before failing */`, including where code was removed. An agent upgrading the library can then search for the marker and port each change.
+- Leave these markers out of upstream fixes.
+
 # Agentic work
 
 - Inform agents that they are "sub-agents".
