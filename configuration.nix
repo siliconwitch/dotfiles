@@ -175,10 +175,8 @@
   # Dictation. keyd listen needs root, so voxtype-space relays the dictate layer to voxtype running as the user
   systemd.user.services.voxtype = {
     wantedBy = [ "graphical-session.target" ];
-    # Temporary fix: voxtype keeps one feedback sound stream, and the PipeWire restart on resume kills it.
-    # Drop pipewire.service from these once a release includes https://github.com/peteonrails/voxtype/pull/870
-    partOf = [ "graphical-session.target" "pipewire.service" ];
-    after = [ "graphical-session.target" "pipewire.service" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
     # ydotool, because wtype numbers keys by first appearance and capitals that
     # land on modifier keycodes get dropped
     path = [ pkgs.ydotool ];
@@ -186,6 +184,9 @@
     serviceConfig.ExecStart = "${pkgs.voxtype}/bin/voxtype --no-hotkey daemon";
     # The log holds every transcript, so keep it out of the journal and on tmpfs, cleared on each start
     serviceConfig.StandardOutput = "truncate:%t/voxtype.log";
+    # A log flood once filled the runtime tmpfs, so stop voxtype at 64 MB and let the restart clear the log
+    serviceConfig.LimitFSIZE = "64M";
+    serviceConfig.Restart = "on-failure";
     # Voxtype colours its log even when writing to a file
     environment.NO_COLOR = "1";
   };
@@ -638,8 +639,28 @@
             substituteInPlace $out/share/applications/bambu-studio.desktop --replace-fail 'Exec=AppRun' 'Exec=bambu-studio'
           '';
       };
-      # Adds the Parakeet engine
-      voxtype = prev.voxtype.override { onnxSupport = true; };
+      # Adds the Parakeet engine. Temporary fix: 1.3.2 stops the feedback sound stream spinning on
+      # ALSA POLLERR and filling the log. Drop the overrideAttrs once nixos-unstable has 1.3.2 or later
+      voxtype = (prev.voxtype.override { onnxSupport = true; }).overrideAttrs (finalAttrs: old: {
+        version = "1.3.2";
+        src = prev.fetchFromGitHub {
+          owner = "peteonrails";
+          repo = "voxtype";
+          tag = "v${finalAttrs.version}";
+          hash = "sha256-PtnVXhyOqUb11bmpwGBY9l5e3fDbkPQfDr7/lHaplZ0=";
+        };
+        cargoHash = "sha256-M4RwhRlXdhNcwVpeRBTFNh2SXtq7th6WyR49QK+r91k=";
+        # These tests need curl, python3 or a keystroke tool, which the build sandbox lacks
+        checkFlags = (old.checkFlags or [ ]) ++ map (test: "--skip=${test}") [
+          "daemon::tests::history_excludes_delivery_destination_before_post_hook_restores_focus"
+          "meeting::announce::tests::fetch_keeps_only_a_clip_with_the_pinned_sha"
+          "meeting::waveform::tests::a_meeting_folder_gives_both_tracks_and_caches_them"
+          "meeting::waveform::tests::mixed_stands_in_for_the_mic_and_no_audio_is_an_error"
+          "output::paste::tests::fake_clipboard::paste_restore_follows_the_clipboard_rules"
+        ];
+        # dbus-run-session for the tray tests
+        nativeCheckInputs = (old.nativeCheckInputs or [ ]) ++ [ prev.dbus ];
+      });
     })
   ];
 
