@@ -317,6 +317,10 @@
   # Swap
   zramSwap.enable = true;
 
+  # Out-of-memory kills: keep a unit running when the kernel kills one of its
+  # processes, so one runaway app launched from foot doesn't take every terminal with it
+  systemd.user.settings.Manager.DefaultOOMPolicy = "continue";
+
   # GPG agent
   programs.gnupg.agent = {
     enable = true;
