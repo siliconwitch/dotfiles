@@ -25,10 +25,6 @@
 !/herdr/
 /herdr/*
 !/herdr/config.toml
-!/voxtype/
-/voxtype/*
-!/voxtype/config.toml
-!/voxtype/sounds/
 # OBS's scene and WebSocket files hold a screen-share token and a password, so only the profile is tracked
 !/obs-studio/
 /obs-studio/**

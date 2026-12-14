@@ -172,41 +172,132 @@
     };
   };
 
-  # Dictation. keyd listen needs root, so voxtype-space relays the dictate layer to voxtype running as the user
-  systemd.user.services.voxtype = {
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    # ydotool, because wtype numbers keys by first appearance and capitals that
-    # land on modifier keycodes get dropped
-    path = [ pkgs.ydotool ];
-    environment.YDOTOOL_SOCKET = config.environment.variables.YDOTOOL_SOCKET;
-    serviceConfig.ExecStart = "${pkgs.voxtype}/bin/voxtype --no-hotkey daemon";
-    # The log holds every transcript, so keep it out of the journal and on tmpfs, cleared on each start
-    serviceConfig.StandardOutput = "truncate:%t/voxtype.log";
-    # A log flood once filled the runtime tmpfs, so stop voxtype at 64 MB and let the restart clear the log
-    serviceConfig.LimitFSIZE = "64M";
-    serviceConfig.Restart = "on-failure";
-    # Voxtype colours its log even when writing to a file
-    environment.NO_COLOR = "1";
-  };
+  # Dictation. Holding space records until release, then Parakeet transcribes and ydotool types the text.
+  # keyd listen needs root, so the audio, model and typing run as the user
   programs.ydotool.enable = true;
-  systemd.services.voxtype-space = {
+  systemd.services.dictate = let
+    model = pkgs.fetchurl {
+      url = "https://huggingface.co/mudler/parakeet-cpp-gguf/resolve/07a08a3a405d20c5434b9a1442f6e6cf571f57ad/tdt-0.6b-v2-q8_0.gguf";
+      hash = "sha256-ICfi4aTcYMzdhVj5OxXnwNtO+IlbToLoifOmJ12BGcY=";
+    };
+    # Whole words, ignoring case, applied in order
+    replacements = pkgs.writeText "dictate-replacements.sed" ''
+      # Desktop
+      s/\bnix os\b/NixOS/gI
+      s/\bnixos\b/NixOS/gI
+      s/\bnix pkgs\b/nixpkgs/gI
+      s/\bnix packages\b/nixpkgs/gI
+      s/\bnixpackages\b/nixpkgs/gI
+      s/\bneo vim\b/Neovim/gI
+      s/\bneovim\b/Neovim/gI
+      s/\bpipe wire\b/PipeWire/gI
+      s/\bwire plumber\b/WirePlumber/gI
+      s/\bsystem d\b/systemd/gI
+      s/\bsystemd\b/systemd/gI
+      s/\bway land\b/Wayland/gI
+      s/\btail scale\b/Tailscale/gI
+      s/\bghostie\b/Ghostty/gI
+      s/\bghosty\b/Ghostty/gI
+      s/\bvox type\b/voxtype/gI
+      s/\blocks config\b/voxtype config/gI
+      s/\bzish\b/zsh/gI
+      s/\bpanterak\b/Panther Lake/gI
+      s/\bpantherlake\b/Panther Lake/gI
+      s/\bopen vino\b/OpenVINO/gI
+      s/\bopelvino\b/OpenVINO/gI
+      s/\bopenveno\b/OpenVINO/gI
+      s/\bclaude code\b/Claude Code/gI
+      s/\bclawed\b/Claude/gI
+      s/\bcrawled code\b/Claude Code/gI
+      s/\bdocks\b/docs/gI
+      s/\bdox\b/docs/gI
+      # Languages and tools
+      s/\bgit hub\b/GitHub/gI
+      s/\bgithub\b/GitHub/gI
+      s/\btype script\b/TypeScript/gI
+      s/\bjava script\b/JavaScript/gI
+      s/\bsystem verilog\b/SystemVerilog/gI
+      s/\bsequel lite\b/SQLite/gI
+      s/\bsqlite\b/SQLite/gI
+      s/\bsequalite\b/SQLite/gI
+      s/\bjson\b/JSON/gI
+      s/\byaml\b/YAML/gI
+      s/\btoml\b/TOML/gI
+      s/\btommel\b/TOML/gI
+      s/\bbubble tea\b/Bubble Tea/gI
+      s/\bbubblet\b/Bubble Tea/gI
+      s/\blip gloss\b/Lip Gloss/gI
+      s/\blipgloss\b/Lip Gloss/gI
+      # Embedded and hardware
+      s/\bki cad\b/KiCad/gI
+      s/\bkey cad\b/KiCad/gI
+      s/\bkai cad\b/KiCad/gI
+      s/\bkeycad\b/KiCad/gI
+      s/\bicad\b/KiCad/gI
+      s/\bkicad\b/KiCad/gI
+      s/\bzephyr\b/Zephyr/gI
+      s/\bfree rtos\b/FreeRTOS/gI
+      s/\bsoft device\b/SoftDevice/gI
+      s/\bsoftdevice\b/SoftDevice/gI
+      s/\blittle fs\b/LittleFS/gI
+      s/\blittlefs\b/LittleFS/gI
+      s/\bmcu boot\b/MCUboot/gI
+      s/\bmcboot\b/MCUboot/gI
+      s/\bj link\b/J-Link/gI
+      s/\bsegger\b/SEGGER/gI
+      s/\bsega\b/SEGGER/gI
+      s/\bnrf\b/nRF/gI
+      s/\bice 40\b/iCE40/gI
+      s/\bice forty\b/iCE40/gI
+      s/\bice fort\b/iCE40/gI
+      s/\bicefort\b/iCE40/gI
+      s/\biceforty\b/iCE40/gI
+      s/\bi two c\b/I2C/gI
+      s/\bi squared c\b/I2C/gI
+      s/\bi two s\b/I2S/gI
+      s/\buart\b/UART/gI
+      s/\bqspi\b/QSPI/gI
+      s/\bqspy\b/QSPI/gI
+      s/\bspi\b/SPI/gI
+      s/\bspy\b/SPI/gI
+      s/\busb\b/USB/gI
+      s/\bble\b/BLE/gI
+      s/\bdfu\b/DFU/gI
+      s/\bs one\b/S1/gI
+      s/\bs two\b/S2/gI
+      s/\bmauser\b/Mouser/gI
+    '';
+  in {
     wantedBy = [ "multi-user.target" ];
     after = [ "keyd.service" ];
     partOf = [ "keyd.service" ];
-    path = with pkgs; [ keyd util-linux coreutils voxtype ];
+    path = with pkgs; [ keyd util-linux coreutils gnused pipewire parakeet-cpp ydotool ];
     # keyd listen exits whenever keyd restarts and the socket appears late, so reconnect until it is there
     serviceConfig.Restart = "always";
     serviceConfig.RestartSec = 1;
+    # setpriv execs in place, so $! is pw-record itself and SIGINT reaches it to finish the WAV header.
+    # ydotool, because wtype numbers keys by first appearance and capitals that land on modifier keycodes get dropped
     script = ''
+      rd=/run/user/$(id -u ${username})
+      wav=$rd/dictate.wav
+      as_user="setpriv --reuid=${username} --regid=${config.users.users.${username}.group} --init-groups env XDG_RUNTIME_DIR=$rd YDOTOOL_SOCKET=${config.environment.variables.YDOTOOL_SOCKET}"
+      rec=
       keyd listen | while read -r event; do
         case $event in
-          +dictate) action=start ;;
-          -dictate) action=stop ;;
-          *) continue ;;
+          +dictate)
+            $as_user pw-record --rate 16000 --channels 1 "$wav" &
+            rec=$!
+            ;;
+          -dictate)
+            [ -n "$rec" ] || continue
+            kill -INT "$rec" || true
+            wait "$rec" || true
+            rec=
+            text=$($as_user parakeet-cli transcribe --model ${model} --input "$wav" | sed -f ${replacements})
+            rm -f "$wav"
+            [ -z "$text" ] || $as_user ydotool type --key-delay 5 --key-hold 5 -- "$text"
+            ;;
         esac
-        runuser -u ${username} -- env XDG_RUNTIME_DIR=/run/user/$(id -u ${username}) voxtype record $action
       done
     '';
   };
@@ -436,7 +527,6 @@
     pulseaudio                       # pactl (talks to pipewire-pulse)
     swaybg                           # wallpaper
     udiskie                          # drive mounting (udiskie-umount)
-    voxtype                          # dictation
     wl-clipboard                     # wl-copy, wl-paste
     xwayland-satellite               # X11 app support
 
@@ -636,27 +726,41 @@
             substituteInPlace $out/share/applications/bambu-studio.desktop --replace-fail 'Exec=AppRun' 'Exec=bambu-studio'
           '';
       };
-      # Adds the Parakeet engine. Temporary fix: 1.3.2 stops the feedback sound stream spinning on
-      # ALSA POLLERR and filling the log. Drop the overrideAttrs once nixos-unstable has 1.3.2 or later
-      voxtype = (prev.voxtype.override { onnxSupport = true; }).overrideAttrs (finalAttrs: old: {
-        version = "1.3.2";
+      # Parakeet speech recognition for dictation, not in nixpkgs. Only the CLI, so no server or network code
+      parakeet-cpp = prev.stdenv.mkDerivation (finalAttrs: {
+        pname = "parakeet-cpp";
+        version = "0.6.1";
         src = prev.fetchFromGitHub {
-          owner = "peteonrails";
-          repo = "voxtype";
+          owner = "mudler";
+          repo = "parakeet.cpp";
           tag = "v${finalAttrs.version}";
-          hash = "sha256-PtnVXhyOqUb11bmpwGBY9l5e3fDbkPQfDr7/lHaplZ0=";
+          fetchSubmodules = true;
+          hash = "sha256-lo1jyMjSXtEUIz6lRflBHM7x8wgDQgwag3UdpHUVSEI=";
         };
-        cargoHash = "sha256-M4RwhRlXdhNcwVpeRBTFNh2SXtq7th6WyR49QK+r91k=";
-        # These tests need curl, python3 or a keystroke tool, which the build sandbox lacks
-        checkFlags = (old.checkFlags or [ ]) ++ map (test: "--skip=${test}") [
-          "daemon::tests::history_excludes_delivery_destination_before_post_hook_restores_focus"
-          "meeting::announce::tests::fetch_keeps_only_a_clip_with_the_pinned_sha"
-          "meeting::waveform::tests::a_meeting_folder_gives_both_tracks_and_caches_them"
-          "meeting::waveform::tests::mixed_stands_in_for_the_mic_and_no_audio_is_an_error"
-          "output::paste::tests::fake_clipboard::paste_restore_follows_the_clipboard_rules"
+        nativeBuildInputs = [ prev.cmake ];
+        # Upstream patches ggml at configure time only inside a git checkout, which the fetched source is not
+        postPatch = ''
+          for p in third_party/ggml-patches/*.patch; do patch -d third_party/ggml -p1 < "$p"; done
+        '';
+        cmakeFlags = [
+          "-DPARAKEET_BUILD_SERVER=OFF"
+          "-DPARAKEET_WITH_CED=OFF"
+          "-DPARAKEET_WITH_VOICEDETECT=OFF"
+          "-DBUILD_SHARED_LIBS=OFF"
+          # ggml turns its x86 defaults off when SOURCE_DATE_EPOCH is set, as it is in every Nix build
+          "-DGGML_NATIVE=OFF"
+          "-DGGML_SSE42=ON"
+          "-DGGML_AVX=ON"
+          "-DGGML_AVX2=ON"
+          "-DGGML_FMA=ON"
+          "-DGGML_F16C=ON"
+          "-DGGML_BMI2=ON"
         ];
-        # dbus-run-session for the tray tests
-        nativeCheckInputs = (old.nativeCheckInputs or [ ]) ++ [ prev.dbus ];
+        installPhase = ''
+          runHook preInstall
+          install -Dm755 examples/cli/parakeet-cli -t $out/bin
+          runHook postInstall
+        '';
       });
     })
   ];
