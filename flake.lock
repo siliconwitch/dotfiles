@@ -74,11 +74,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1797100155,
-        "narHash": "sha256-i0dj+hH4hhFM6W7UK4dfl2Da4wWUDLostMePMRjU5kI=",
+        "lastModified": 1797237588,
+        "narHash": "sha256-Hcio4Zol4c8jxmPVVsK6/sex2vu0N4hIhQpvyJOZ9LE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e0b0e26dfdae955f61bd9c1efd9bfc2c9ab0a938",
+        "rev": "b0d3c5498a1c591f78c659b071708f0e21487119",
         "type": "github"
       },
       "original": {
@@ -143,11 +143,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796739712,
-        "narHash": "sha256-R3NO8spi07VmgaxOJy6Z88q7kLVTwQlSt1e83Hc3Vss=",
+        "lastModified": 1797237171,
+        "narHash": "sha256-rkwBoT5uakAM4NtDaPZPPG9IhoZKJT0wQE7gpawrapI=",
         "owner": "siliconwitchery",
         "repo": "superstack-cli",
-        "rev": "73b24a1c55648ba989ac1b19db86b3854af8a44b",
+        "rev": "06ed366c21407a9b7f0e2100120689502ee1ced6",
         "type": "github"
       },
       "original": {
