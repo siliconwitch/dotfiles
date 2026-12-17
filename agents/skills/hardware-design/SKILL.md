@@ -30,6 +30,8 @@ description: KiCad project, library, schematic, part selection and PCB rules. Us
   hardware/models/
   ```
 
+- When a repo holds several boards, give each board its own folder, `hardware/<board>/`, with its project files and lib tables. Share one set of libraries in `hardware/` through `${KIPRJMOD}/../`. Prefix every export with the board name, and put each board's gerbers in `production/exported/<board>-gerber/`.
+
 - To add a part, copy it from the KiCad standard library when one fits. Otherwise get the symbol, footprint and model from the vendor, DigiKey or Mouser. Ask the user to log in when a download needs an account.
 - Give every footprint a 3D model that matches the real part. The models are used for renders. Reuse a model when it matches exactly.
 - Don't add vendor licence files to the repo or mention model licences in commits.
