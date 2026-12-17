@@ -88,8 +88,8 @@ description: KiCad project, library, schematic, part selection and PCB rules. Us
 - Use one manufacturer for each passive type where possible.
 - When choosing or accepting a part, check that DigiKey has enough in stock for the build. If it doesn't, check Mouser. If neither does, tell the user the stock and lead time at each before using the part.
 - When offering choices, open the candidate product pages in Chrome for the user. Visible parts should look good.
-- Leave parts that will be tuned on the first boards with their value marked TBD and note them in `docs/design.md`.
-- Download the latest datasheet and vendor reference design for every part except generic R, C and L into `docs/datasheets/`, which is gitignored. Use Chrome, because vendors and distributors block automated fetches. Check that folder before searching online.
+- Leave parts that will be tuned on the first boards with their value marked TBD and list them under To build in the project's `open-points.md`.
+- Download the latest datasheet and vendor reference design for every part except generic R, C and L into `docs/datasheets/`, which is gitignored. In a project split across repositories, use the `docs/datasheets/` of its `-spec` repository. Use Chrome, because vendors and distributors block automated fetches. Check that folder before searching online.
 
 ## Board rules
 
