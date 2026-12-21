@@ -143,11 +143,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797693973,
-        "narHash": "sha256-a+ydfjHzD7ICdMaRG7Oxa8Nt54ijLnHMxnH6cGelUNE=",
+        "lastModified": 1797863201,
+        "narHash": "sha256-i705anqd4J9UnIk2g++LWYXOltob1Cu3ZCmHzgH043Q=",
         "owner": "siliconwitchery",
         "repo": "superstack-cli",
-        "rev": "ac3b1c71f96c38f00ef42686eb32103b92e5cbbb",
+        "rev": "d38b8015abf948c963c22f44cb34e38298d56203",
         "type": "github"
       },
       "original": {
