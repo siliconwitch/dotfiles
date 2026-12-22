@@ -5,17 +5,19 @@
 means a broken boot or lost data, so work through this before every change and
 every recommendation.
 
-Everything else in the repo is live dotfiles, read from `~/.config` directly:
-no rebuild, no Home Manager. `agents/AGENTS.md` is linked into
-`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. `agents/skills/` is linked into
-`~/.claude/skills` and `~/.agents/skills`. Editing either shared source is a
-commit here.
+Apart from these files and `flake.lock`, the repo is live dotfiles, read from
+`~/.config` directly: no rebuild, no Home Manager. `agents/AGENTS.md` is linked
+into `~/.claude/CLAUDE.md`, and `agents/skills/` into `~/.claude/skills`. Editing
+either shared source shows up as a change in this repo.
 
 ## Before changing anything
 
-- Read `flake.nix` and every module it lists.
+- Read `flake.nix`, every local module it lists, and any local file those
+  import.
 - Verify each option and package attribute at https://search.nixos.org.
-- Confirm the change with me before writing.
+- Confirm a change to boot, disks, login, networking or security with me before
+  writing. Make any other `.nix` edit I ask for directly, because it does
+  nothing until I run `rebuild`.
 
 ## After changing anything
 
@@ -40,10 +42,6 @@ commit here.
   needs an allow line.
 
 ## Documentation
-
-Add a link when a tool gains its own config directory or module in this repo,
-such as `niri/` or `nvim/`, and remove it when that config goes. An installed
-package gets no link.
 
 - NixOS manual: https://nixos.org/manual/nixos/stable/
 - Options: https://search.nixos.org/options

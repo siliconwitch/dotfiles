@@ -25,7 +25,7 @@ Write for a tired engineer reading once.
 - Prefer periods to semicolons. Never use an em dash.
 - Avoid hype, filler, hedging, invented metaphors, agent narration, and claims of simplicity.
 - Don't copy the style of a dense existing document.
-- State what the system does now. When documentation and code disagree, treat the documentation as wrong.
+- State what the system does now. When documentation and code disagree, treat the documentation as wrong. The exception is a `product.md` that follows the `setup-context` layout, which leads the code. Treat any other spec as outdated.
 - Do not explain what the code or another document already makes clear.
 
 For plans, designs, and specifications, write only what the user asked for. Add no feature, option or edge case the user did not ask for.

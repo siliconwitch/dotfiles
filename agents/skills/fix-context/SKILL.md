@@ -1,6 +1,6 @@
 ---
 name: fix-context
-description: User-invoked repair of AGENTS.md files and skills from observed friction. Use only when the user invokes /fix-context or $fix-context.
+description: User-invoked repair of AGENTS.md files, CLAUDE.md files and skills from observed friction. Use only when the user invokes /fix-context.
 disable-model-invocation: true
 ---
 
@@ -20,9 +20,9 @@ disable-model-invocation: true
 - Do not copy facts that an agent can recover cheaply from current source, configuration, directory structure, or `--help` output. Record only conventions, reasons, constraints, and traps that the environment does not reveal.
 - Make a skill user-invoked when only the user should choose it. Make it model-invoked only when the agent must discover it independently. For a model-invoked skill, state every distinct trigger once in its description.
 
-## Maintaining AGENTS.md
+## Maintaining AGENTS.md and CLAUDE.md
 
-- Keep a rule in `AGENTS.md` only when it must remain available across tasks because it is universal, frequent, or safety-critical. Propose moving task-specific procedures into skills and wait for approval.
+- Keep a rule in `AGENTS.md` or `CLAUDE.md` only when it must remain available across tasks because it is universal, frequent, or safety-critical. Propose moving task-specific procedures into skills and wait for approval.
 - Write every skill pointer as an explicit trigger followed by the action the agent must take.
 - Confirm every referenced skill and file exists at the stated path.
 - Compare each proposed rule with existing skills and instructions. Report duplicated meaning and identify the authoritative location before removing or rewriting it.

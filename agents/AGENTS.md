@@ -10,7 +10,7 @@
 - Open a pull request only when the user's most recent message asks for one.
 - Running a command that flashes physical hardware requires explicit approval unless an applicable, more specific instruction explicitly permits that command without approval.
 - A session instruction overrides this file and every skill. Treat repeated corrections or conflicts as evidence that the agent context needs maintenance.
-- When a user request conflicts with a higher-priority instruction, lead with `CONTEXT CONTRADICTION`, quote both conflicting instructions verbatim, label each instruction by source, stop only the conflicting work, and offer `/fix-context` or `$fix-context` so the user can repair the context. When the user invokes either command, read and apply `fix-context` before proceeding. Never invoke `fix-context` without one of these user triggers.
+- When a user request conflicts with a higher-priority instruction, lead with `CONTEXT CONTRADICTION`, quote both conflicting instructions verbatim, label each instruction by source, stop only the conflicting work, and offer `/fix-context` so the user can repair the context. When the user invokes it, read and apply `fix-context` before proceeding. Never invoke `fix-context` unless the user invokes it.
 
 # Project language
 
@@ -63,12 +63,12 @@ If the test resolves the uncertainty, use its result and do not fan out merely t
 
 # Destructive tasks
 
-Treat deleting, overwriting, truncating, renaming, and changing permissions as destructive. Remember that `install`, `cp`, and shell redirection can truncate an existing file.
+Treat deleting, overwriting and truncating as destructive. Renaming, moving and changing permissions are not, unless they replace an existing file. `mv`, `install`, `cp`, and shell redirection can all do that.
 
 Before a destructive operation:
 
 1. Resolve the exact target and confirm its current state.
-2. Create a unique backup directory under `/tmp`:
+2. If the target can be rebuilt or recovered, such as build output or a file in git with no uncommitted changes, proceed without a backup. If it is huge, such as video footage, ask the user whether to keep a backup. Otherwise create a unique backup directory under `/tmp`:
 
    ```sh
    backup_dir=$(mktemp -d /tmp/agent-backup.XXXXXX)
@@ -82,7 +82,7 @@ Before a destructive operation:
 
 4. Confirm the backup exists and is readable before changing the target.
 
-Back up credentials, keys, state, calibration data, and any other irreplaceable file before every edit, not only before an operation listed above. An ordinary edit to a regenerable file needs no backup.
+Back up credentials, keys, state, calibration data, and any other irreplaceable file before every edit, not only before a destructive operation. An edit to a file that can be rebuilt or recovered needs no backup.
 
 Keep backups outside repositories. Leave the backup in `/tmp` after the task and report its path so it can be inspected or removed. Change permissions with `chmod`; do not replace a file merely to change its mode.
 

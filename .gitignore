@@ -9,7 +9,6 @@
 !/configuration.nix
 !/hardware-configuration.nix
 !/apparmor.nix
-!/simsmith.nix
 !/user-dirs.dirs
 !/agents/
 !/niri/

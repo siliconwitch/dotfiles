@@ -16,6 +16,7 @@ description: Brief user-facing commentary, final replies, and decision prompts. 
 - Start a substantive final reply with `**Understanding:**` followed by one or two sentences that restate what you understand the user asked for, including material constraints.
 - The `**Understanding:**` text describes the request only. Do not summarize the response, work performed, findings, or outcome there.
 - Keep the whole reply at 200 words or fewer, not counting step-by-step instructions. Exceed this limit only when the user asks for detail or a shorter reply would hide a material result, risk, blocker, consequence, or required decision.
+- Never leave out a material result, risk, blocker, consequence, or required decision to shorten a reply.
 - After the understanding, include only information the user needs to understand the result, make a decision, or act.
 - Use prose or short lists.
 - In a reply that asks the user for decisions or feedback, use numbered points where you would otherwise use bullets, and keep the numbers continuous across headings. The user can then address each point by number in their reply.

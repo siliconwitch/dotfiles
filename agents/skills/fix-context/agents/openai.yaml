@@ -1,6 +1,0 @@
-interface:
-  display_name: "Fix Context"
-  short_description: "Improve agent rules and skills"
-  default_prompt: "Use $fix-context to repair this agent context from session feedback."
-policy:
-  allow_implicit_invocation: false

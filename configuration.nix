@@ -649,7 +649,6 @@
     pear-desktop                     # YouTube Music client (tray, MPRIS)
     prismlauncher                    # Minecraft launcher
     saleae-logic-2                   # logic analyzer (unfree)
-    (callPackage ./simsmith.nix { }) # Smith chart simulator
     vesktop                          # Discord client (tray)
     vlc                              # media player
   ];

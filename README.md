@@ -89,15 +89,13 @@ A minimal-ISO install with LUKS full-disk encryption, then a switch to this flak
     passwd
     ```
 
-9. Link the shared agent context into Claude Code and Codex:
+9. Link the shared agent context into Claude Code:
 
     ```sh
-    mkdir -p ~/.claude ~/.codex ~/.agents
+    mkdir -p ~/.claude
 
     ln -s ../.config/agents/AGENTS.md ~/.claude/CLAUDE.md
-    ln -s ../.config/agents/AGENTS.md ~/.codex/AGENTS.md
     ln -s ../.config/agents/skills ~/.claude/skills
-    ln -s ../.config/agents/skills ~/.agents/skills
     ```
 
     Then point `statusLine.command` in `~/.claude/settings.json` at
