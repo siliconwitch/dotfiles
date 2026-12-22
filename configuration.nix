@@ -647,9 +647,7 @@
       categories = [ "Science" ];
     })
     pear-desktop                     # YouTube Music client (tray, MPRIS)
-    postman                          # API client
     prismlauncher                    # Minecraft launcher
-    roomeqwizard                     # room acoustics measurement
     saleae-logic-2                   # logic analyzer (unfree)
     (callPackage ./simsmith.nix { }) # Smith chart simulator
     vesktop                          # Discord client (tray)
