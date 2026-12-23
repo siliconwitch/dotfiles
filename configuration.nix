@@ -307,7 +307,7 @@
     wantedBy = [ "multi-user.target" ];
     after = [ "keyd.service" ];
     partOf = [ "keyd.service" ];
-    path = with pkgs; [ keyd util-linux coreutils gnused pipewire parakeet-cpp ydotool ];
+    path = with pkgs; [ keyd util-linux coreutils gnused pipewire parakeet-cpp ydotool wtype ];
     # keyd listen exits whenever keyd restarts and the socket appears late, so reconnect until it is there
     serviceConfig.Restart = "always";
     serviceConfig.RestartSec = 1;
@@ -316,22 +316,26 @@
     script = ''
       rd=/run/user/$(id -u ${username})
       wav=$rd/dictate.wav
-      as_user="setpriv --reuid=${username} --regid=${config.users.users.${username}.group} --init-groups env XDG_RUNTIME_DIR=$rd YDOTOOL_SOCKET=${config.environment.variables.YDOTOOL_SOCKET}"
+      as_user="setpriv --reuid=${username} --regid=${config.users.users.${username}.group} --init-groups env XDG_RUNTIME_DIR=$rd WAYLAND_DISPLAY=wayland-1 YDOTOOL_SOCKET=${config.environment.variables.YDOTOOL_SOCKET}"
       rec=
       keyd listen | while read -r event; do
         case $event in
           +dictate)
             $as_user pw-record --rate 16000 --channels 1 "$wav" &
             rec=$!
+            # wtype, because ydotool only types ASCII
+            $as_user wtype ●
             ;;
           -dictate)
             [ -n "$rec" ] || continue
-            kill -INT "$rec" || true
+            # pw-record ignores SIGINT until it has started, so resend until it exits
+            while kill -INT "$rec" 2>/dev/null; do sleep 0.02; done
             wait "$rec" || true
             rec=
             text=$($as_user parakeet-cli transcribe --model ${model} --input "$wav" | sed -f ${replacements})
             rm -f "$wav"
-            [ -z "$text" ] || $as_user ydotool type --key-delay 5 --key-hold 5 -- "$text"
+            $as_user ydotool key --key-delay 1 14:1 14:0 # backspace over the indicator
+            [ -z "$text" ] || $as_user ydotool type --key-delay 1 --key-hold 1 -- "$text"
             ;;
         esac
       done
