@@ -142,6 +142,18 @@
   services.battui.enable = true;
   services.launtui.enable = true;
 
+  # Keeps copied text after the app it came from closes. Skips launtui's staged passwords, which must paste only once
+  systemd.user.services.wl-clip-persist = {
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular --all-mime-type-regex '(?i)^(?!x-kde-passwordManagerHint).+'";
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
+  };
+
   # Audio
   security.rtkit.enable = true;
   services.pipewire = {
