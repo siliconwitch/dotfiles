@@ -1,0 +1,1 @@
+Dithered pixel art shown on a broken old monitor. Large visible square pixels with stair-stepped edges, high-contrast black silhouettes against blinding white light, horizontal scan-line tearing, vertical streams of corrupted pixels, and thin fringes of cyan, magenta and yellow at every edge. A dark city skyline behind. Mostly black, white and slate grey-blue.

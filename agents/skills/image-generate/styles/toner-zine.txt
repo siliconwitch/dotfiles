@@ -1,0 +1,1 @@
+A high-contrast black-and-white photocopied punk zine print in pure black toner and chalky white. Harsh direct flash blows the lit areas out to white against crushed black shadows, and every surface is covered in coarse stippled toner grain and rough ink speckle. No colour, no smooth grey tones. <lora:Purple_Grainy_KR2_V2_D:1.0><lora:Purple_Graphics_KR2:1.0>
