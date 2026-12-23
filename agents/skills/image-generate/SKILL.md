@@ -1,6 +1,6 @@
 ---
 name: image-generate
-description: Generates images of people, characters and scenes on this machine with Krea 2 Turbo, in one of 24 tested, named art styles such as vermilion-riso, lunar-ink, gothic-relic or neon-oil. Finds LoRAs on Civitai for specific requests. Use when Raj asks to create an image or illustration, names one of these styles, asks which styles exist, wants to match a reference image, asks for a LoRA, or wants to add or refine a style.
+description: Generates images of people, characters and scenes on this machine with Krea 2 Turbo, in one of 26 tested, named art styles such as vermilion-riso, lunar-ink, gothic-relic or neon-oil. Finds LoRAs on Civitai for specific requests. Use when Raj asks to create an image or illustration, names one of these styles, asks which styles exist, wants to match a reference image, asks for a LoRA, or wants to add or refine a style.
 ---
 
 # Image generation
@@ -103,6 +103,7 @@ add a second copy of the person.
 | `cathedral-light` | near-black painterly photo lit by stained glass | faces can be dark |
 | `circuit-poster` | ink poster on cream paper, magenta facets and loose wires | |
 | `crimson-silhouette` | black silhouettes and birds against a painted red sky | limited colour, wide scene. Can add a second figure |
+| `dungeon-stipple` | black and white ink drawing from a 1970s fantasy rulebook, with solid blacks, stippling and hatching | limited colour. Say what the person wears, or they can come out barefoot, thinly dressed or in medieval clothes. Can show faint print through the paper. Uses a LoRA |
 | `faded-halftone` | 1960s magazine photo with visible print dots and creases | |
 | `glitch-pixel` | black and white pixel art on a broken monitor, with a city skyline | limited colour |
 | `flash-noir` | clean, glossy black and white flash portrait | for close-ups. Brightens all skin, and calms strong expressions such as a shout. Say what the person wears, or shoulders come out bare |
@@ -110,6 +111,7 @@ add a second copy of the person.
 | `letter-window` | photo on blue, seen through giant cut-out letters on crimson | the text reads NOC / TURN. Replace both words in a copy of the style text. Other words are untested |
 | `lilac-oil` | soft oil portrait on lilac with coral pink hair | always turns hair pink |
 | `lunar-ink` | stark black, white and grey manga ink on the moon, with a blue planet | limited colour |
+| `module-outline` | loose black and white pen outlines from a 1980s fantasy adventure booklet, mostly open white paper | limited colour. Leaves all skin paper white. Say what the person wears, or they can come out in medieval clothes. Can show faint print through the paper. Uses a LoRA |
 | `neon-oil` | oil painting of a cyborg in a neon bar | always adds mechanical limbs. Signs are gibberish |
 | `omen-gouache` | flat red, black and white gouache, with a moth covering the eyes | always hides the eyes |
 | `porcelain-baroque` | baroque oil of a gilded porcelain statue between sky and fire | the face can stay natural skin |
@@ -194,13 +196,16 @@ curl -fL --create-dirs --output-dir ~/models/krea2 --remote-name-all \
     https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors
 ```
 
-Only `toner-zine` needs these two LoRAs. Civitai requires a login, so give Raj the links and move the files into
-place when he has them:
+Three styles need LoRAs. Civitai requires a login, so give Raj the links and move the files into place when he has
+them:
 
-- `Purple_Grainy_KR2_V2_D.safetensors`: https://civitai.com/api/download/models/3328996?fileId=3215019
-- `Purple_Graphics_KR2.safetensors`: https://civitai.com/api/download/models/3113770?fileId=2993970
+- `dungeon-stipple`, `osrRPGArt_v1.safetensors`: https://civitai.com/api/download/models/3518329?fileId=3435899
+- `module-outline`, `oldinkfantasy-krea-2-epoch-10.safetensors`:
+  https://civitai.com/api/download/models/3422388?fileId=3316617
+- `toner-zine`, `Purple_Grainy_KR2_V2_D.safetensors`: https://civitai.com/api/download/models/3328996?fileId=3215019
+- `toner-zine`, `Purple_Graphics_KR2.safetensors`: https://civitai.com/api/download/models/3113770?fileId=2993970
 
-Check the files. Without the LoRAs, the last two lines fail:
+Check the files. The line for each missing LoRA fails:
 
 ```sh
 cd ~/models/krea2
@@ -208,6 +213,8 @@ sha256sum -c <<'EOF'
 b98b339068e1e26a9bd01f987d9dcae3f4a4913b8c0d571f5ddb068194e8e500  Krea-2-Turbo-Q8_0.gguf
 054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1  Qwen3VL-4B-Instruct-Q8_0.gguf
 2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b  wan_2.1_vae.safetensors
+39551ad5378c1df1c9a6a5460b3ab594c095583ba4a08d2eacdea97c49247a7c  osrRPGArt_v1.safetensors
+9418a606cb00020cf88203158f7daa4123d9a215838fc60d03da25dbec1b8d39  oldinkfantasy-krea-2-epoch-10.safetensors
 416ad5340d3f766d67dc6b611da73440cad485d12061e4ac2f9aeda0119f11ed  Purple_Grainy_KR2_V2_D.safetensors
 990d0df6418709ef73e352c22bc2398fb03c1d8af4a2bda38d41059518d878e9  Purple_Graphics_KR2.safetensors
 EOF
