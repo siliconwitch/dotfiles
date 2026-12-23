@@ -1,6 +1,6 @@
 ---
 name: hardware-design
-description: KiCad project, library, schematic, part selection and PCB rules. Use before creating or editing a KiCad symbol, footprint, 3D model, schematic, board, netclass or design rule, choosing parts, or reviewing any of these.
+description: KiCad project, library, schematic, part selection and PCB rules. Use before creating or editing a KiCad symbol, footprint, 3D model, schematic, board, netclass or design rule, choosing parts, or reviewing any of these, and before exporting, checking or fixing manufacturing files such as gerbers, drill files, BOMs, position files and schematic PDFs.
 ---
 
 # Hardware design
@@ -99,3 +99,8 @@ description: KiCad project, library, schematic, part selection and PCB rules. Us
 - Set clearances to the fab's capability, not KiCad's defaults. PCBWay does 0.1 mm (4 mil) track and gap at no extra cost.
 - Put RF and USB nets in their own netclasses. Set controlled gaps, such as RF to ground, as explicit rules in `<project>.kicad_dru` so the user can change them in one place.
 - Calculate impedance with solder mask included, using a field solver or the fab's calculator. Closed-form formulas without the mask read several ohms high.
+
+## Exports
+
+- Never edit or patch a file that a tool exports, such as a gerber, drill file, BOM, position file or schematic PDF. Fix the design file or the recorded export settings, then export again. Hand-written files, such as a PCB spec, are exempt.
+- A fix is done only when the user's next export reproduces it. If it depends on an option the repository doesn't record, such as a KiCad checkbox or a `kicad-cli` flag, leave the file alone, name the option and ask where to record it.
