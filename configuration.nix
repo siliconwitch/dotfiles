@@ -160,27 +160,51 @@
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
-    extraConfig.pipewire."50-raop-latency"."context.modules" = [{
-      name = "libpipewire-module-raop-discover";
-      args."stream.rules" = [{
-        # only the HiFiBerry. Blocks stray AirPlay receivers (e.g. a MacBook) from stealing playback
-        matches = [{ "raop.hostname" = "~hifiberry"; }];
-        actions."create-stream"."stream.props"."sess.latency.msec" = 2000;
-        # Pin to the dummy driver. Otherwise any mic opening moves the sink onto
-        # the mic's clock, and the timestamp jump makes the receiver drop out
-        actions."create-stream"."stream.props"."node.group" = "pipewire.dummy";
-      }];
-    }];
   };
-  # The RAOP sink unloads itself on a rejected AirPlay handshake and logs the status only at info level
-  systemd.user.services.pipewire.environment.PIPEWIRE_DEBUG = "W,mod.raop*:I";
+
+  # AirPlay. Its own service, so the re-scan after resume doesn't cut other apps off from PipeWire
+  systemd.user.services.airplay = {
+    description = "AirPlay sink for the HiFiBerry";
+    after    = [ "pipewire.service" "wireplumber.service" ];
+    bindsTo  = [ "pipewire.service" ];
+    wantedBy = [ "pipewire.service" ];
+    # The RAOP sink unloads itself on a rejected AirPlay handshake and logs the status only at info level
+    environment.PIPEWIRE_DEBUG = "W,mod.raop*:I";
+    serviceConfig = {
+      ExecStart = "${config.services.pipewire.package}/bin/pipewire -c ${(pkgs.formats.json { }).generate "airplay.conf" {
+        "context.spa-libs" = {
+          "audio.convert.*" = "audioconvert/libspa-audioconvert";
+          "support.*" = "support/libspa-support";
+        };
+        "context.modules" = [
+          { name = "libpipewire-module-rt"; flags = [ "ifexists" "nofail" ]; }
+          { name = "libpipewire-module-protocol-native"; }
+          { name = "libpipewire-module-client-node"; }
+          { name = "libpipewire-module-adapter"; }
+          {
+            name = "libpipewire-module-raop-discover";
+            args."stream.rules" = [{
+              # only the HiFiBerry. Blocks stray AirPlay receivers (e.g. a MacBook) from stealing playback
+              matches = [{ "raop.hostname" = "~hifiberry"; }];
+              actions."create-stream"."stream.props"."sess.latency.msec" = 2000;
+              # Pin to the dummy driver. Otherwise any mic opening moves the sink onto
+              # the mic's clock, and the timestamp jump makes the receiver drop out
+              actions."create-stream"."stream.props"."node.group" = "pipewire.dummy";
+            }];
+          }
+        ];
+      }}";
+      Restart = "on-failure";
+      Slice = "session.slice";
+    };
+  };
   systemd.services.airplay-rescan = {
     description = "Re-scan AirPlay/RAOP sinks after resume";
     after    = [ "suspend.target" ];
     wantedBy = [ "suspend.target" ];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = "${pkgs.systemd}/bin/systemctl --user --machine=${username}@.host restart pipewire.service";
+      ExecStart = "${pkgs.systemd}/bin/systemctl --user --machine=${username}@.host restart airplay.service";
     };
   };
 
