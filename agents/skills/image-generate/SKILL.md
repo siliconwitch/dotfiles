@@ -123,6 +123,37 @@ ffmpeg -n -i <image>.png -map_metadata -1 <image>-clean.png
 - **Tiny person beside a giant animal**: the style text named the tiny person, so three versions drew the subject
   as a second, larger one. Leaving the person out of the style text is untested.
 
+## Set up on another machine
+
+`sd-cli` comes from the Nix package `stable-diffusion-cpp-vulkan`. The model files go in `~/models/krea2`. Download
+only the ones that are missing, about 18 GB in total:
+
+```sh
+curl -fL --create-dirs --output-dir ~/models/krea2 --remote-name-all \
+    https://huggingface.co/realrebelai/KREA-2_GGUFs/resolve/main/TURBO/Krea-2-Turbo-Q8_0.gguf \
+    https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q8_0.gguf \
+    https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors
+```
+
+Only `toner-zine` needs these two LoRAs. Civitai requires a login, so give Raj the links and move the files into
+place when he has them:
+
+- `Purple_Grainy_KR2_V2_D.safetensors`: https://civitai.com/api/download/models/3328996?fileId=3215019
+- `Purple_Graphics_KR2.safetensors`: https://civitai.com/api/download/models/3113770?fileId=2993970
+
+Check the files. Without the LoRAs, the last two lines fail:
+
+```sh
+cd ~/models/krea2
+sha256sum -c <<'EOF'
+b98b339068e1e26a9bd01f987d9dcae3f4a4913b8c0d571f5ddb068194e8e500  Krea-2-Turbo-Q8_0.gguf
+054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1  Qwen3VL-4B-Instruct-Q8_0.gguf
+2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b  wan_2.1_vae.safetensors
+416ad5340d3f766d67dc6b611da73440cad485d12061e4ac2f9aeda0119f11ed  Purple_Grainy_KR2_V2_D.safetensors
+990d0df6418709ef73e352c22bc2398fb03c1d8af4a2bda38d41059518d878e9  Purple_Graphics_KR2.safetensors
+EOF
+```
+
 ## Licence
 
 Krea 2's community licence allows commercial use only while the company and its affiliates together have under
