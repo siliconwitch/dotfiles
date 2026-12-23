@@ -18,10 +18,9 @@
       url = "github:siliconwitch/launtui";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    scry = {
-      url = "github:siliconwitch/scry";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Temporary fix: scry needs Go 1.27.5 and nixos-unstable has 1.27.4, so it builds with its own nixpkgs.
+    # Add inputs.nixpkgs.follows = "nixpkgs" back once nixos-unstable has Go 1.27.5
+    scry.url = "github:siliconwitch/scry";
     superstack-cli = {
       url = "github:siliconwitchery/superstack-cli";
       inputs.nixpkgs.follows = "nixpkgs";
