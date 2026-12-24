@@ -323,6 +323,9 @@
           +dictate)
             $as_user pw-record --rate 16000 --channels 1 "$wav" &
             rec=$!
+            # The microphone wakes silent and fades in over half a second, so the indicator waits for full level
+            while kill -0 "$rec" 2>/dev/null && [ "$(stat -c %s "$wav" 2>/dev/null || echo 0)" -le 44 ]; do sleep 0.02; done
+            [ -n "$(head -c 108 "$wav" | tail -c 64 | tr -d '\0')" ] || sleep 0.45
             # wtype, because ydotool only types ASCII
             $as_user wtype ●
             ;;
