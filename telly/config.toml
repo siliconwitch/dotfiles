@@ -1,0 +1,42 @@
+quality = "2160p"
+
+[interests.videos]
+Electronics = "Advanced electronics engineering. New RF and high-speed signalling techniques. News and deep dives on Nordic nRF chips, above all nRF54 and nRF91, and on similar parts such as new ESP chips and other advanced ARM and RISC-V microcontrollers. Advanced PCB design, especially small, tightly packed boards and boards with high-speed routing or RF. Not beginner tutorials."
+Making = "Maker projects that combine electronics with 3D printing. Novel techniques and interesting materials on printers like the Bambu Lab A1. Projects with microcontrollers and sensors that have a strong cultural or artistic side, such as cyberdecks, girly tech and electronic art."
+Robotics = "Home and maker robotics. What individuals and small teams are building, and where physical AI is going at the grassroots level. Not big industrial robots."
+Linux = "Linux kernel and open source industry news and notable releases, genuinely useful terminal tools, open source AI tools that make a person or a small business more productive, and minimal ways to replace big tech services. Not distro reviews, compositors, desktop customisation or random app roundups."
+AI = "Practical tips for working with Claude Code, and open source local AI: running small models and image generation on your own hardware. Not AI hype or doom."
+Security = "Open source security and low-level exploits worth knowing about, especially those that affect IoT, embedded systems, the Linux kernel or Nix. Vulnerability breakdowns and hardware hacking."
+Cars = "Classic cars, retromods and road trips. Not flashy supercars."
+Rally = "Rally, hill climbs and long-distance events, such as WRC, Mille Miglia, Pikes Peak and Dakar, and grassroots rallying. The culture, car builds and vlogs from people taking part. Not crash or clip compilations."
+Science = "Entertaining, mind-bending popular science, maths and space videos. Not lectures or highly technical deep dives."
+History = "Medieval European history, and the weird side of history: witches, the occult, folklore and religion."
+Food = "Simple Italian recipes, traditional food and how it is made, food travel, and novel techniques to use in a home kitchen."
+Business = "Economics and business, with a focus on the semiconductor supply chain, AI companies and engineering companies. The politics behind market moves, such as who lobbied for what and who paid for it."
+Roleplaying = "Tabletop roleplaying games: AD&D 2nd Edition and old school D&D lore, World of Darkness, above all Vampire and Changeling, and novel indie games like Apocalypse World and Blades in the Dark. Introductions to cyberpunk roleplaying games. LARP, such as Empire in the UK, Vampire and Tolkien LARPs, including costume, props and event vlogs."
+"Co-op games" = "New and upcoming multiplayer co-op games for someone who enjoyed Stardew Valley, Core Keeper, Baldur's Gate 3 and Divinity: Original Sin. Not videos about those four games, which the user has already played. Also Valheim, which the user is playing now."
+
+[interests.music]
+"Drum and bass" = "Drum and bass from the whole spectrum: DJ sets, mixes, new releases and classics."
+Jungle = "Old school jungle from the 1990s, and newer tracks that keep that sound. Chopped breaks and deep bass."
+"Ragga jungle" = "Ragga jungle with reggae and dancehall vocals, both classics and new tracks."
+"Liquid DnB" = "Liquid drum and bass. Melodic, soulful and smooth, such as Liquicity, Hospital Records and Technimatic."
+"Intelligent DnB" = "Intelligent and atmospheric drum and bass for focused work, such as LTJ Bukem. Spacey, jazzy and steady but still full of vibe, with few vocals. Long mixes work well."
+Rollers = "Drum and bass rollers. Deep, dark, minimal and hypnotic, with rolling basslines, for going deeper."
+Neurofunk = "Neurofunk, such as Pythius. Dark, technical and heavy drum and bass."
+Grime = "Old school UK grime from its peak in the 2000s, including radio sets and clashes, such as Kano and Skepta, and the new grime revival."
+Drill = "UK drill, both new releases and older classics, such as Loski."
+"Stoner metal" = "Witchy, occult stoner metal, doom and heavy psychedelic rock. Leans towards female vocals, but they aren't required."
+"Dark cabaret" = "Gothic music and dark cabaret. Theatrical, macabre and dramatic."
+"Black metal" = "Modern black metal from the current revival that treats darkness as art. Atmospheric, experimental and emotional."
+
+# Matches the colors in ~/.config/foot/foot.ini.
+[theme]
+background = "#1c1b19"
+foreground = "#fce8c3"
+muted = "#baa67f"
+accent = "#fbb829"
+recommended = "#68a8e4"
+subscription = "#98bc37"
+interests = "#fed06e"
+wallpaper = "wallpaper.jpg"
