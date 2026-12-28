@@ -1,4 +1,4 @@
-{ config, pkgs, lib, username, nixpkgs-master, nixpkgs-jlink, nixpkgs-openscad, scry, superstack-cli, ... }:
+{ config, pkgs, lib, username, nixpkgs-master, nixpkgs-jlink, nixpkgs-claude-desktop, scry, superstack-cli, ... }:
 
 {
   # Nix base settings
@@ -234,8 +234,6 @@
       s/\btail scale\b/Tailscale/gI
       s/\bghostie\b/Ghostty/gI
       s/\bghosty\b/Ghostty/gI
-      s/\bvox type\b/voxtype/gI
-      s/\blocks config\b/voxtype config/gI
       s/\bzish\b/zsh/gI
       s/\bpanterak\b/Panther Lake/gI
       s/\bpantherlake\b/Panther Lake/gI
@@ -675,6 +673,7 @@
     bambu-studio                     # 3D printer slicer
     blender                          # 3D modelling
     chromium
+    claude-desktop
     drawio                           # diagrams
     firefox
     freecad                          # 3D CAD
@@ -728,9 +727,6 @@
         inherit (prev.stdenv.hostPlatform) system;
         inherit (prev) config;
       };
-      openscad = import nixpkgs-openscad {
-        inherit (prev.stdenv.hostPlatform) system;
-      };
     in
     {
       # Prevent chrome bugging us for passwords
@@ -738,16 +734,22 @@
         commandLineArgs = "--password-store=basic";
       };
       inherit (master) claude-code;
+      # Temporary fix: drawio needs npm-lockfile-fix, which fails its version check in nixos-unstable.
+      # Drop this once https://github.com/NixOS/nixpkgs/pull/607248 reaches nixos-unstable
+      inherit (master) npm-lockfile-fix;
+      # Temporary fix: llama-cpp-vulkan in nixos-unstable downloads shaderc mid-build, which the sandbox blocks.
+      # Drop this once https://github.com/NixOS/nixpkgs/pull/605331 reaches nixos-unstable
+      inherit (master) llama-cpp-vulkan;
       inherit (jlink) segger-jlink segger-jlink-headless;
-      inherit (openscad) openscad-unstable;
+      claude-desktop = final.callPackage "${nixpkgs-claude-desktop}/pkgs/by-name/cl/claude-desktop/package.nix" { };
       # Upstream AppImage: the nixpkgs build takes hours and crashes once the
       # Bambu network plugin loads, while the AppImage ships the libraries the plugin expects
       bambu-studio = prev.appimageTools.wrapType2 rec {
         pname = "bambu-studio";
-        version = "02.08.02.61";
+        version = "02.09.02.65";
         src = prev.fetchurl {
-          url = "https://github.com/bambulab/BambuStudio/releases/download/v${version}/BambuStudio_ubuntu24.04-v${version}-20260820225108.AppImage";
-          hash = "sha256-1QGxA/rFQkUT7A6Na8FF+zBxneLH2U1zINcjdAyBp/0=";
+          url = "https://github.com/bambulab/BambuStudio/releases/download/v${version}/BambuStudio_ubuntu24.04-v${version}-20261208142859.AppImage";
+          hash = "sha256-epT+1ehRFX3W7BiHenZX3W1kByhMWSc20xRFVe1bwEw=";
         };
         extraPkgs = pkgs: with pkgs; [
           webkitgtk_4_1 libsoup_3 glib-networking libsecret
