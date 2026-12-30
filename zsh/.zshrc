@@ -43,6 +43,32 @@ alias release='make release'
 alias rebuild='sudo nixos-rebuild switch --flake ~/.config#mist'
 alias update='nix flake update --flake ~/.config && sudo nixos-rebuild switch --flake ~/.config#mist ; sudo fwupdmgr refresh --force ; sudo fwupdmgr update'
 
+# Claude Code. Given a model, runs it through OpenRouter without session records
+alias c='noglob claude-model' # noglob: model names can end in [1m]
+claude-model() (
+  if (( $# == 0 )); then
+    claude
+    return
+  fi
+
+  ANTHROPIC_AUTH_TOKEN=$(pass show api/openrouter)
+
+  [[ -n $ANTHROPIC_AUTH_TOKEN ]] || return 1
+
+  export ANTHROPIC_AUTH_TOKEN ANTHROPIC_API_KEY=""
+  export ANTHROPIC_BASE_URL="https://openrouter.ai/api"
+
+  export CLAUDE_CODE_SKIP_PROMPT_HISTORY=1
+  export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
+  export CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING=1
+  export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1
+
+  export ANTHROPIC_MODEL=$1 CLAUDE_CODE_SUBAGENT_MODEL=$1
+  export ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU,FABLE}_MODEL=$1
+
+  claude
+)
+
 if [[ -n ${SSH_CONNECTION:-} ]]; then
   alias sudo='sudo '
 
